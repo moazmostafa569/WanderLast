@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wanderlust - Your Global Travel Planner (Starter)</title>
+  <script>window.FontAwesomeConfig = { autoReplaceSvg: "nest" };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+    crossorigin="anonymous"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/views.css" />
+  <link rel="stylesheet" href="../../css/weather.css" />
+  <link rel="stylesheet" href="../../css/widgets.css" />
+  <link rel="stylesheet" href="../../css/utilities.css" />
+</head>
+
+<body>
+
+  <!-- ======================= SIDEBAR ======================= -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-paper-plane"></i></div>
+      <span class="logo-text">Wanderlust</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <span class="nav-section-title">Main</span>
+        <a href="../../index.html" data-view="dashboard" class="nav-item active">
+          <i class="fa-solid fa-house"></i><span>Dashboard</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">Explore</span>
+        <a href="../../pages/Holydays/holidays.html" data-view="holidays" class="nav-item">
+          <i class="fa-solid fa-calendar-days"></i><span>Holidays</span>
+        </a>
+        <a href="../../pages/Events/events.html" data-view="events" class="nav-item">
+          <i class="fa-solid fa-ticket"></i><span>Events</span>
+        </a>
+        <a href="#" data-view="weather" class="nav-item">
+          <i class="fa-solid fa-cloud-sun"></i><span>Weather</span>
+        </a>
+        <a href="../../pages/LongWeekend/longWeek.html" data-view="long-weekends" class="nav-item">
+          <i class="fa-solid fa-umbrella-beach"></i><span>Long Weekends</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">Travel Tools</span>
+        <a href="../../pages/Currency/currency.html" data-view="currency" class="nav-item">
+          <i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span>
+        </a>
+        <a href="../../pages/SunTime/sunTime.html" data-view="sun-times" class="nav-item">
+          <i class="fa-solid fa-sun"></i><span>Sun Times</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">Personal</span>
+        <a href="../../pages/My-Plans/myPlans.html" data-view="my-plans" class="nav-item">
+          <i class="fa-solid fa-heart"></i><span>My Plans</span>
+          <span id="plans-count" class="nav-badge ">0</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+        <div class="user-info">
+          <span class="user-name">Traveler</span>
+          <span class="user-status">Planning mode</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+
+
+  <div class="main-wrapper">
+
+    <!-- ======================= TOP HEADER ======================= -->
+    <header class="top-header">
+      <div class="header-title">
+        <h1>Weather</h1>
+        <p>Check forecasts for any destination</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="header-datetime">
+          <i class="fa-regular fa-clock"></i>
+          <span id="current-datetime"></span>
+        </div>
+      </div>
+
+
+    </header>
+
+    <!-- ======================= MAIN CONTENT AREA ======================= -->
+    <main class="main-content">
+
+                      <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay " >
+          <div class="loading-content">
+            <div class="loading-spinner">
+              <i class="fa-solid fa-paper-plane fa-spin" style="font-size: 32px; color: var(--primary-500);"></i>
+            </div>
+            <p id="loading-text">Loading...</p>
+          </div>
+        </div>
+
+
+
+      <!-- ==================== WEATHER VIEW - STATIC CAIRO DATA ==================== -->
+      <section id="weather-view" class="view-active">
+        <div class="view-header-card gradient-blue">
+          <div class="view-header-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+          <div class="view-header-content">
+            <h2>Weather Forecast</h2>
+            <p>Check 7-day weather forecasts for cities around the world</p>
+          </div>
+          <div class="view-header-selection">
+            <div class="current-selection-badge">
+              <img id="weather-selection-flag" src="https://flagcdn.com/w40/eg.png" alt="Egypt" class="selection-flag">
+              <span id="weather-selection-name">Egypt</span>
+              <span id="weather-city" class="selection-city">• Cairo</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="weather-content" class="weather-layout hidden">
+          <!-- Current Weather Hero -->
+          <div class="weather-hero-card weather-sunny">
+            <div class="weather-location">
+              <i class="fa-solid fa-location-dot"></i>
+              <span id="weatherCity">Cairo</span>
+              <span class="weather-time">Saturday, January 25, 2026</span>
+            </div>
+            <div class="weather-hero-main">
+              <div class="weather-hero-left">
+                <div class="weather-hero-icon"><i class="fa-solid fa-sun"></i></div>
+                <div class="weather-hero-temp">
+                  <span id="weatherTemp" class="temp-value">22</span>
+                  <span class="temp-unit">°C</span>
+                </div>
+              </div>
+              <div class="weather-hero-right">
+                <div class="weather-condition">Clear sky</div>
+                <div class="weather-feels">Feels like 21°C</div>
+                <div class="weather-high-low">
+                  <span class="high"><i class="fa-solid fa-arrow-up"></i> 25°</span>
+                  <span class="low"><i class="fa-solid fa-arrow-down"></i> 12°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather Details Grid -->
+          <div class="weather-details-grid">
+            <div class="weather-detail-card">
+              <div class="detail-icon humidity"><i class="fa-solid fa-droplet"></i></div>
+              <div class="detail-info">
+                <span class="detail-label">Humidity</span>
+                <span id="humidity-value" class="detail-value">45%</span>
+                <div class="detail-bar">
+                  <div class="detail-bar-fill" style="width: 28%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="weather-detail-card">
+              <div class="detail-icon wind"><i class="fa-solid fa-wind"></i></div>
+              <div class="detail-info">
+                <span class="detail-label">Wind</span>
+                <span id="wind-value" class="detail-value">15 km/h</span>
+                <div class="detail-extra">SSW</div>
+              </div>
+            </div>
+            <div class="weather-detail-card">
+              <div class="detail-icon uv"><i class="fa-solid fa-sun"></i></div>
+              <div class="detail-info">
+                <span class="detail-label">UV Index</span>
+                <span id="uv-value" class="detail-value">6</span>
+                <div class="detail-extra uv-level moderate">Moderate</div>
+              </div>
+            </div>
+            <div class="weather-detail-card">
+              <div class="detail-icon precip"><i class="fa-solid fa-cloud-rain"></i></div>
+              <div class="detail-info">
+                <span class="detail-label">Precipitation</span>
+                <span id="precipitation-value" class="detail-value">0%</span>
+                <div class="detail-extra">0mm expected</div>
+              </div>
+            </div>
+            <div class="weather-detail-card sunrise-sunset">
+              <div class="sun-times-visual">
+                <div class="sun-time sunrise">
+                  <i data-fa-i2svg=""><svg class="svg-inline--fa fa-sunrise" aria-hidden="true" focusable="false"
+                      data-prefix="fas" data-icon="sunrise" role="img" xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 512 512" data-fa-i2svg="">
+                      <g class="missing">
+                        <path fill="currentColor"
+                          d="M156.5,447.7l-12.6,29.5c-18.7-9.5-35.9-21.2-51.5-34.9l22.7-22.7C127.6,430.5,141.5,440,156.5,447.7z M40.6,272H8.5 c1.4,21.2,5.4,41.7,11.7,61.1L50,321.2C45.1,305.5,41.8,289,40.6,272z M40.6,240c1.4-18.8,5.2-37,11.1-54.1l-29.5-12.6 C14.7,194.3,10,216.7,8.5,240H40.6z M64.3,156.5c7.8-14.9,17.2-28.8,28.1-41.5L69.7,92.3c-13.7,15.6-25.5,32.8-34.9,51.5 L64.3,156.5z M397,419.6c-13.9,12-29.4,22.3-46.1,30.4l11.9,29.8c20.7-9.9,39.8-22.6,56.9-37.6L397,419.6z M115,92.4 c13.9-12,29.4-22.3,46.1-30.4l-11.9-29.8c-20.7,9.9-39.8,22.6-56.8,37.6L115,92.4z M447.7,355.5c-7.8,14.9-17.2,28.8-28.1,41.5 l22.7,22.7c13.7-15.6,25.5-32.9,34.9-51.5L447.7,355.5z M471.4,272c-1.4,18.8-5.2,37-11.1,54.1l29.5,12.6 c7.5-21.1,12.2-43.5,13.6-66.8H471.4z M321.2,462c-15.7,5-32.2,8.2-49.2,9.4v32.1c21.2-1.4,41.7-5.4,61.1-11.7L321.2,462z M240,471.4c-18.8-1.4-37-5.2-54.1-11.1l-12.6,29.5c21.1,7.5,43.5,12.2,66.8,13.6V471.4z M462,190.8c5,15.7,8.2,32.2,9.4,49.2h32.1 c-1.4-21.2-5.4-41.7-11.7-61.1L462,190.8z M92.4,397c-12-13.9-22.3-29.4-30.4-46.1l-29.8,11.9c9.9,20.7,22.6,39.8,37.6,56.9 L92.4,397z M272,40.6c18.8,1.4,36.9,5.2,54.1,11.1l12.6-29.5C317.7,14.7,295.3,10,272,8.5V40.6z M190.8,50 c15.7-5,32.2-8.2,49.2-9.4V8.5c-21.2,1.4-41.7,5.4-61.1,11.7L190.8,50z M442.3,92.3L419.6,115c12,13.9,22.3,29.4,30.5,46.1 l29.8-11.9C470,128.5,457.3,109.4,442.3,92.3z M397,92.4l22.7-22.7c-15.6-13.7-32.8-25.5-51.5-34.9l-12.6,29.5 C370.4,72.1,384.4,81.5,397,92.4z">
+                        </path>
+                        <circle fill="currentColor" cx="256" cy="364" r="28">
+                          <animate attributeType="XML" repeatCount="indefinite" dur="2s" attributeName="r"
+                            values="28;14;28;28;14;28;"></animate>
+                          <animate attributeType="XML" repeatCount="indefinite" dur="2s" attributeName="opacity"
+                            values="1;0;1;1;0;1;"></animate>
+                        </circle>
+                        <path fill="currentColor" opacity="1"
+                          d="M263.7,312h-16c-6.6,0-12-5.4-12-12c0-71,77.4-63.9,77.4-107.8c0-20-17.8-40.2-57.4-40.2c-29.1,0-44.3,9.6-59.2,28.7 c-3.9,5-11.1,6-16.2,2.4l-13.1-9.2c-5.6-3.9-6.9-11.8-2.6-17.2c21.2-27.2,46.4-44.7,91.2-44.7c52.3,0,97.4,29.8,97.4,80.2 c0,67.6-77.4,63.5-77.4,107.8C275.7,306.6,270.3,312,263.7,312z">
+                          <animate attributeType="XML" repeatCount="indefinite" dur="2s" attributeName="opacity"
+                            values="1;0;0;0;0;1;"></animate>
+                        </path>
+                        <path fill="currentColor" opacity="0"
+                          d="M232.5,134.5l7,168c0.3,6.4,5.6,11.5,12,11.5h9c6.4,0,11.7-5.1,12-11.5l7-168c0.3-6.8-5.2-12.5-12-12.5h-23 C237.7,122,232.2,127.7,232.5,134.5z">
+                          <animate attributeType="XML" repeatCount="indefinite" dur="2s" attributeName="opacity"
+                            values="0;0;1;1;0;0;"></animate>
+                        </path>
+                      </g>
+                    </svg></i>
+                  <span class="sun-label">Sunrise</span>
+                  <span id="sunrise-value" class="sun-value">07:06 AM</span>
+                </div>
+                <div class="sun-arc">
+                  <div class="sun-arc-path"></div>
+                  <div class="sun-position" style="--sun-progress: 97%"></div>
+                </div>
+                <div class="sun-time sunset">
+                  <i data-fa-i2svg=""><svg class="svg-inline--fa fa-sunset" aria-hidden="true" focusable="false"
+                      data-prefix="fas" data-icon="sunset" role="img" xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 512 512" data-fa-i2svg="">
+                      <g class="missing">
+                        <path fill="currentColor"
+                          d="M156.5,447.7l-12.6,29.5c-18.7-9.5-35.9-21.2-51.5-34.9l22.7-22.7C127.6,430.5,141.5,440,156.5,447.7z M40.6,272H8.5 c1.4,21.2,5.4,41.7,11.7,61.1L50,321.2C45.1,305.5,41.8,289,40.6,272z M40.6,240c1.4-18.8,5.2-37,11.1-54.1l-29.5-12.6 C14.7,194.3,10,216.7,8.5,240H40.6z M64.3,156.5c7.8-14.9,17.2-28.8,28.1-41.5L69.7,92.3c-13.7,15.6-25.5,32.8-34.9,51.5 L64.3,156.5z M397,419.6c-13.9,12-29.4,22.3-46.1,30.4l11.9,29.8c20.7-9.9,39.8-22.6,56.9-37.6L397,419.6z M115,92.4 c13.9-12,29.4-22.3,46.1-30.4l-11.9-29.8c-20.7,9.9-39.8,22.6-56.8,37.6L115,92.4z M447.7,355.5c-7.8,14.9-17.2,28.8-28.1,41.5 l22.7,22.7c13.7-15.6,25.5-32.9,34.9-51.5L447.7,355.5z M471.4,272c-1.4,18.8-5.2,37-11.1,54.1l29.5,12.6 c7.5-21.1,12.2-43.5,13.6-66.8H471.4z M321.2,462c-15.7,5-32.2,8.2-49.2,9.4v32.1c21.2-1.4,41.7-5.4,61.1-11.7L321.2,462z M240,471.4c-18.8-1.4-37-5.2-54.1-11.1l-12.6,29.5c21.1,7.5,43.5,12.2,66.8,13.6V471.4z M462,190.8c5,15.7,8.2,32.2,9.4,49.2h32.1 c-1.4-21.2-5.4-41.7-11.7-61.1L462,190.8z M92.4,397c-12-13.9-22.3-29.4-30.4-46.1l-29.8,11.9c9.9,20.7,22.6,39.8,37.6,56.9 L92.4,397z M272,40.6c18.8,1.4,36.9,5.2,54.1,11.1l12.6-29.5C317.7,14.7,295.3,10,272,8.5V40.6z M190.8,50 c15.7-5,32.2-8.2,49.2-9.4V8.5c-21.2,1.4-41.7,5.4-61.1,11.7L190.8,50z M442.3,92.3L419.6,115c12,13.9,22.3,29.4,30.5,46.1 l29.8-11.9C470,128.5,457.3,109.4,442.3,92.3z M397,92.4l22.7-22.7c-15.6-13.7-32.8-25.5-51.5-34.9l-12.6,29.5 C370.4,72.1,384.4,81.5,397,92.4z">
+                        </path>
+                        <circle fill="currentColor" cx="256" cy="364" r="28">
+                          <animate attributeType="XML" repeatCount="indefinite" dur="2s" attributeName="r"
+                            values="28;14;28;28;14;28;"></animate>
+                          <animate attributeType="XML" repeatCount="indefinite" dur="2s" attributeName="opacity"
+                            values="1;0;1;1;0;1;"></animate>
+                        </circle>
+                        <path fill="currentColor" opacity="1"
+                          d="M263.7,312h-16c-6.6,0-12-5.4-12-12c0-71,77.4-63.9,77.4-107.8c0-20-17.8-40.2-57.4-40.2c-29.1,0-44.3,9.6-59.2,28.7 c-3.9,5-11.1,6-16.2,2.4l-13.1-9.2c-5.6-3.9-6.9-11.8-2.6-17.2c21.2-27.2,46.4-44.7,91.2-44.7c52.3,0,97.4,29.8,97.4,80.2 c0,67.6-77.4,63.5-77.4,107.8C275.7,306.6,270.3,312,263.7,312z">
+                          <animate attributeType="XML" repeatCount="indefinite" dur="2s" attributeName="opacity"
+                            values="1;0;0;0;0;1;"></animate>
+                        </path>
+                        <path fill="currentColor" opacity="0"
+                          d="M232.5,134.5l7,168c0.3,6.4,5.6,11.5,12,11.5h9c6.4,0,11.7-5.1,12-11.5l7-168c0.3-6.8-5.2-12.5-12-12.5h-23 C237.7,122,232.2,127.7,232.5,134.5z">
+                          <animate attributeType="XML" repeatCount="indefinite" dur="2s" attributeName="opacity"
+                            values="0;0;1;1;0;0;"></animate>
+                        </path>
+                      </g>
+                    </svg></i>
+                  <span class="sun-label">Sunset</span>
+                  <span id="sunset-value" class="sun-value">05:12 PM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hourly Forecast -->
+          <div class="weather-section">
+            <h3 class="weather-section-title"><i class="fa-solid fa-clock"></i> Hourly Forecast</h3>
+            <div id="hourly-forecast" class="hourly-scroll">
+              <!-- <div class="hourly-item now">
+                  <span class="hourly-time">Now</span>
+                  <div class="hourly-icon"><i class="fa-solid fa-sun"></i></div>
+                  <span class="hourly-temp">22°</span>
+                </div>
+                <div class="hourly-item">
+                  <span class="hourly-time">10 AM</span>
+                  <div class="hourly-icon"><i class="fa-solid fa-sun"></i></div>
+                  <span class="hourly-temp">23°</span>
+                </div>
+                <div class="hourly-item">
+                  <span class="hourly-time">11 AM</span>
+                  <div class="hourly-icon"><i class="fa-solid fa-sun"></i></div>
+                  <span class="hourly-temp">24°</span>
+                </div>
+                <div class="hourly-item">
+                  <span class="hourly-time">12 PM</span>
+                  <div class="hourly-icon"><i class="fa-solid fa-sun"></i></div>
+                  <span class="hourly-temp">25°</span>
+                </div>
+                <div class="hourly-item">
+                  <span class="hourly-time">1 PM</span>
+                  <div class="hourly-icon"><i class="fa-solid fa-sun"></i></div>
+                  <span class="hourly-temp">25°</span>
+                </div>
+                <div class="hourly-item">
+                  <span class="hourly-time">2 PM</span>
+                  <div class="hourly-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+                  <span class="hourly-temp">24°</span>
+                </div>
+                <div class="hourly-item">
+                  <span class="hourly-time">3 PM</span>
+                  <div class="hourly-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+                  <span class="hourly-temp">23°</span>
+                </div>
+                <div class="hourly-item">
+                  <span class="hourly-time">4 PM</span>
+                  <div class="hourly-icon"><i class="fa-solid fa-cloud"></i></div>
+                  <span class="hourly-temp">21°</span>
+                </div> -->
+            </div>
+          </div>
+
+          <!-- 7-Day Forecast -->
+          <div class="weather-section">
+            <h3 class="weather-section-title"><i class="fa-solid fa-calendar-week"></i> 7-Day Forecast</h3>
+            <div class="forecast-list">
+              <!-- <div class="forecast-day today">
+                <div class="forecast-day-name"><span class="day-label">Today</span><span class="day-date">25 Jan</span>
+                </div>
+                <div class="forecast-icon"><i class="fa-solid fa-sun"></i></div>
+                <div class="forecast-temps"><span class="temp-max">25°</span><span class="temp-min">12°</span></div>
+                <div class="forecast-precip"></div>
+              </div>
+              <div class="forecast-day">
+                <div class="forecast-day-name"><span class="day-label">Sun</span><span class="day-date">26 Jan</span>
+                </div>
+                <div class="forecast-icon"><i class="fa-solid fa-sun"></i></div>
+                <div class="forecast-temps"><span class="temp-max">24°</span><span class="temp-min">11°</span></div>
+                <div class="forecast-precip"></div>
+              </div>
+              <div class="forecast-day">
+                <div class="forecast-day-name"><span class="day-label">Mon</span><span class="day-date">27 Jan</span>
+                </div>
+                <div class="forecast-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+                <div class="forecast-temps"><span class="temp-max">23°</span><span class="temp-min">12°</span></div>
+                <div class="forecast-precip"><i class="fa-solid fa-droplet"></i><span>10%</span></div>
+              </div>
+              <div class="forecast-day">
+                <div class="forecast-day-name"><span class="day-label">Tue</span><span class="day-date">28 Jan</span>
+                </div>
+                <div class="forecast-icon"><i class="fa-solid fa-cloud"></i></div>
+                <div class="forecast-temps"><span class="temp-max">21°</span><span class="temp-min">10°</span></div>
+                <div class="forecast-precip"><i class="fa-solid fa-droplet"></i><span>20%</span></div>
+              </div>
+              <div class="forecast-day">
+                <div class="forecast-day-name"><span class="day-label">Wed</span><span class="day-date">29 Jan</span>
+                </div>
+                <div class="forecast-icon"><i class="fa-solid fa-sun"></i></div>
+                <div class="forecast-temps"><span class="temp-max">22°</span><span class="temp-min">11°</span></div>
+                <div class="forecast-precip"></div>
+              </div>
+              <div class="forecast-day">
+                <div class="forecast-day-name"><span class="day-label">Thu</span><span class="day-date">30 Jan</span>
+                </div>
+                <div class="forecast-icon"><i class="fa-solid fa-sun"></i></div>
+                <div class="forecast-temps"><span class="temp-max">24°</span><span class="temp-min">12°</span></div>
+                <div class="forecast-precip"></div>
+              </div>
+              <div class="forecast-day">
+                <div class="forecast-day-name"><span class="day-label">Fri</span><span class="day-date">31 Jan</span>
+                </div>
+                <div class="forecast-icon"><i class="fa-solid fa-sun"></i></div>
+                <div class="forecast-temps"><span class="temp-max">25°</span><span class="temp-min">13°</span></div>
+                <div class="forecast-precip"></div> -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <script src="weather.js"></script>
+</body>
+
+</html>

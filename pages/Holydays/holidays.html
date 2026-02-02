@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wanderlust - Your Global Travel Planner (Starter)</title>
+  <script>window.FontAwesomeConfig = { autoReplaceSvg: "nest" };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+    crossorigin="anonymous"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/views.css" />
+  <link rel="stylesheet" href="../../css/weather.css" />
+  <link rel="stylesheet" href="../../css/widgets.css" />
+  <link rel="stylesheet" href="../../css/utilities.css" />
+  <link rel="stylesheet" href="../../bootstrap-icons-1.13.1/bootstrap-icons.min.css" />
+
+</head>
+
+<body>
+  <div id="app" class="flex min-h-screen">
+
+    <!-- ======================= SIDEBAR ======================= -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fa-solid fa-paper-plane"></i></div>
+        <span class="logo-text">Wanderlust</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-title">Main</span>
+          <a href="../../index.html" data-view="dashboard" class="nav-item active">
+            <i class="fa-solid fa-house"></i><span>Dashboard</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Explore</span>
+          <a href="#" data-view="holidays" class="nav-item">
+            <i class="fa-solid fa-calendar-days"></i><span>Holidays</span>
+          </a>
+          <a href="../../pages/Events/events.html" data-view="events" class="nav-item">
+            <i class="fa-solid fa-ticket"></i><span>Events</span>
+          </a>
+          <a href="../Weather/weather.html" data-view="weather" class="nav-item">
+            <i class="fa-solid fa-cloud-sun"></i><span>Weather</span>
+          </a>
+          <a href="../../pages/LongWeekend/longWeek.html" data-view="long-weekends" class="nav-item">
+            <i class="fa-solid fa-umbrella-beach"></i><span>Long Weekends</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Travel Tools</span>
+          <a href="../../pages/Currency/currency.html" data-view="currency" class="nav-item">
+            <i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span>
+          </a>
+          <a href="../../pages/SunTime/sunTime.html" data-view="sun-times" class="nav-item">
+            <i class="fa-solid fa-sun"></i><span>Sun Times</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Personal</span>
+          <a href="../../pages/My-Plans/myPlans.html" data-view="my-plans" class="nav-item">
+            <i class="fa-solid fa-heart"></i><span>My Plans</span>
+            <span id="plans-count" class="nav-badge ">0</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="user-info">
+            <span class="user-name">Traveler</span>
+            <span class="user-status">Planning mode</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================= MAIN CONTENT ======================= -->
+    <div class="main-wrapper">
+
+      <!-- ======================= TOP HEADER ======================= -->
+      <header class="top-header">
+        <div class="header-title">
+          <h1>Holidays</h1>
+          <p>Explore holidays around the world</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="header-datetime">
+            <i class="fa-regular fa-clock"></i>
+            <span id="current-datetime"></span>
+          </div>
+        </div>
+
+      </header>
+
+      <!-- ======================= MAIN CONTENT AREA ======================= -->
+      <main class="main-content">
+
+                <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay " >
+          <div class="loading-content">
+            <div class="loading-spinner">
+              <i class="fa-solid fa-paper-plane fa-spin" style="font-size: 32px; color: var(--primary-500);"></i>
+            </div>
+            <p id="loading-text">Loading...</p>
+          </div>
+        </div>
+
+
+        <!-- ==================== HOLIDAYS VIEW - STATIC EGYPT 2026 DATA ==================== -->
+        <section id="holidays-view" class="view active ">
+          <div class="view-header-card gradient-green">
+            <div class="view-header-icon"><i class="fa-solid fa-calendar-days"></i></div>
+            <div class="view-header-content">
+              <h2>Public Holidays Explorer</h2>
+              <p>Browse public holidays for Egypt and plan your trips around them</p>
+            </div>
+            <div class="view-header-selection d-flex align-items-center" id="holidays-selection">
+              <div class="current-selection-badge d-flex align-items-center">
+                <img id="holidays-selection-flag" src="https://flagcdn.com/w40/eg.png" alt="Egypt"
+                  class="selection-flag me-2">
+                <span id="holidays-selection-name" class="me-2">Egypt</span>
+                <span id="holidays-selection-year" class="selection-year">2026</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="holidays-content" class="holidays-content hidden">
+            <!-- Static Egypt 2026 Holidays -->
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">1</span><span class="month">Jan</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>New Year's Day</h3>
+              <p class="holiday-name">New Year's Day</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Thursday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">7</span><span class="month">Jan</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>Coptic Christmas</h3>
+              <p class="holiday-name">Orthodox Christmas Day</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Wednesday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">25</span><span class="month">Jan</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>Revolution Day</h3>
+              <p class="holiday-name">25 January Revolution</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Sunday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">30</span><span class="month">Mar</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>Eid al-Fitr</h3>
+              <p class="holiday-name">End of Ramadan</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Monday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">25</span><span class="month">Apr</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>Sinai Liberation Day</h3>
+              <p class="holiday-name">Sinai Liberation Day</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Saturday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">1</span><span class="month">May</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>Labour Day</h3>
+              <p class="holiday-name">International Workers' Day</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Friday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">6</span><span class="month">Jun</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>Eid al-Adha</h3>
+              <p class="holiday-name">Feast of Sacrifice</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Saturday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">23</span><span class="month">Jul</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>Revolution Day</h3>
+              <p class="holiday-name">23 July Revolution</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Thursday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+
+            <div class="holiday-card">
+              <div class="holiday-card-header">
+                <div class="holiday-date-box"><span class="day">6</span><span class="month">Oct</span></div>
+                <button class="holiday-action-btn"><i class="fa-regular fa-heart"></i></button>
+              </div>
+              <h3>Armed Forces Day</h3>
+              <p class="holiday-name">October War Victory Day</p>
+              <div class="holiday-card-footer">
+                <span class="holiday-day-badge"><i class="fa-regular fa-calendar"></i> Tuesday</span>
+                <span class="holiday-type-badge">Public</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="toast-container" class="toast-container">
+<div id="savedToast" class="toast info hidden">
+    <i data-fa-i2svg=""><svg class="svg-inline--fa fa-circle-info" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-info" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"></path></svg></i>
+    <span>Already saved!</span>
+    <button class="toast-close" onclick="this.parentElement.remove()">
+      <i data-fa-i2svg=""><svg class="svg-inline--fa fa-xmark" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="xmark" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" data-fa-i2svg=""><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg></i>
+    </button>
+  </div>
+  <div id="successToast" class="toast success hidden">
+    <i data-fa-i2svg=""><svg class="svg-inline--fa fa-circle-check" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-check" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg></i>
+    <span>Saved to My Plans!</span>
+    <button class="toast-close" onclick="this.parentElement.remove()">
+      <i data-fa-i2svg=""><svg class="svg-inline--fa fa-xmark" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="xmark" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" data-fa-i2svg=""><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg></i>
+    </button>
+  </div>
+</div>
+
+
+        </section>
+      </main>
+      <script src="holidays.js"></script>
+</body>
+
+</html>

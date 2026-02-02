@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wanderlust - Your Global Travel Planner (Starter)</title>
+
+  <!-- Font Awesome -->
+  <script>window.FontAwesomeConfig = { autoReplaceSvg: "nest" };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+    crossorigin="anonymous"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Stylesheets-->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/views.css" />
+  <link rel="stylesheet" href="css/weather.css" />
+  <link rel="stylesheet" href="css/widgets.css" />
+  <link rel="stylesheet" href="css/utilities.css" />
+</head>
+
+<body>
+
+  <div id="app" class="flex min-h-screen">
+
+    <!-- ======================= SIDEBAR ======================= -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fa-solid fa-paper-plane"></i></div>
+        <span class="logo-text">Wanderlust</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-title">Main</span>
+          <a href="#" data-view="dashboard" class="nav-item active">
+            <i class="fa-solid fa-house"></i><span>Dashboard</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Explore</span>
+          <a href="pages/Holydays/holidays.html" data-view="holidays" class="nav-item">
+            <i class="fa-solid fa-calendar-days"></i><span>Holidays</span>
+          </a>
+          <a href="pages/Events/events.html" data-view="events" class="nav-item">
+            <i class="fa-solid fa-ticket"></i><span>Events</span>
+          </a>
+          <a href="pages/Weather/weather.html" data-view="weather" class="nav-item">
+            <i class="fa-solid fa-cloud-sun"></i><span>Weather</span>
+          </a>
+          <a href="pages/LongWeekend/longWeek.html" data-view="long-weekends" class="nav-item">
+            <i class="fa-solid fa-umbrella-beach"></i><span>Long Weekends</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Travel Tools</span>
+          <a href="pages/Currency/currency.html" data-view="currency" class="nav-item">
+            <i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span>
+          </a>
+          <a href="pages/SunTime/sunTime.html" data-view="sun-times" class="nav-item">
+            <i class="fa-solid fa-sun"></i><span>Sun Times</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Personal</span>
+          <a href="pages/My-Plans/myPlans.html" data-view="my-plans" class="nav-item">
+            <i class="fa-solid fa-heart"></i><span>My Plans</span>
+            <span id="plans-count" class="nav-badge ">0</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="user-info">
+            <span class="user-name">Traveler</span>
+            <span class="user-status">Planning mode</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+
+
+    <div id="sidebar-overlay" class="sidebar-overlay "></div>
+
+    <!-- ======================= MAIN CONTENT ======================= -->
+    <div class="main-wrapper">
+
+      <!-- ======================= TOP HEADER ======================= -->
+      <header id="top-header" class="top-header">
+        <button id="mobile-menu-btn" class="mobile-menu-btn">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="header-title">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">Welcome back! Ready to plan your next adventure?</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="header-datetime">
+            <i class="fa-regular fa-clock"></i>
+            <span id="current-datetime">Sat, Jan 25, 08:30 AM</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ======================= MAIN CONTENT AREA ======================= -->
+      <main id="main-content" class="main-content">
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay " >
+          <div class="loading-content">
+            <div class="loading-spinner">
+              <i class="fa-solid fa-paper-plane fa-spin" style="font-size: 32px; color: var(--primary-500);"></i>
+            </div>
+            <p id="loading-text">Loading...</p>
+          </div>
+        </div>
+
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <section id="dashboard-view" class="view-active">
+
+          <!-- Stats Cards -->
+          <div class="stats-grid">
+            <div class="stat-card stat-primary">
+              <div class="stat-icon"><i class="fa-solid fa-earth-americas"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-countries">90+</span>
+                <span class="stat-label">Countries Available</span>
+              </div>
+            </div>
+            <div class="stat-card stat-success">
+              <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-holidays">16</span>
+                <span class="stat-label">Holidays This Year</span>
+              </div>
+            </div>
+            <div class="stat-card stat-warning">
+              <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-events">500+</span>
+                <span class="stat-label">Events Worldwide</span>
+              </div>
+            </div>
+            <div class="stat-card stat-danger">
+              <div class="stat-icon"><i class="fa-solid fa-heart"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-saved">0</span>
+                <span class="stat-label">Saved Plans</span>
+              </div>
+            </div>
+          </div>
+
+          
+
+          <!-- Global Country Search -->
+          <div class="section-card search-section">
+            <div class="section-header">
+              <h2><i class="fa-solid fa-globe"></i> Select Your Destination</h2>
+              <p class="section-subtitle">Choose a country to explore holidays, events, weather, and more</p>
+            </div>
+            <div class="dashboard-search-form">
+              <div class="search-form-row">
+                <div class="form-group flex-2">
+                  <label><i class="fa-solid fa-globe"></i> Country</label>
+                  <div class="custom-select-wrapper wl-country-wrapper">
+                    <i class="fa-solid fa-earth-americas select-icon"></i>
+                    <input id="countryInput" class="custom-select-input " list="globalCountry"
+                      placeholder="Select Country" />
+                      
+                    <i id="countryFlag" class="fa-solid fa-chevron-down select-chevron"></i>
+                    <datalist class="" id="globalCountry"></datalist>
+
+                    <!-- Custom dropdown UI (visual only; keeps your existing input + datalist + main.js) -->
+                    <div id="wl-country-dropdown" class="wl-country-dropdown hidden" aria-hidden="true">
+                      <div class="wl-country-dd-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="wl-country-search" type="text" placeholder="Search countries..."
+                          autocomplete="off" />
+                      </div>
+                      <div id="wl-country-options" class="wl-country-dd-options"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group flex-2">
+                  <label><i class="fa-solid fa-city"></i> City (Optional)</label>
+                  <div class="custom-select-wrapper">
+                    <i class="fa-solid fa-city select-icon"></i>
+                    <select id="globalCity" placeholder="Select City" class="custom-select-input ">
+                      <option value="" disabled selected>Select City</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-chevron"></i>
+                  </div>
+                </div>
+                <div class="form-group flex-1">
+                  <label><i class="fa-solid fa-calendar"></i> Year</label>
+                  <div class="custom-select-wrapper">
+                    <i class="fa-solid fa-calendar select-icon"></i>
+                    <select id="global-year" class="custom-select-input ">
+                      <option value="2026" selected>2026</option>
+                      <option value="2027">2027</option>
+                      <option value="2028">2028</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-chevron"></i>
+                  </div>
+                </div>
+                <div class="form-group search-btn-group">
+                  <label>&nbsp;</label>
+                  <button type="button" id="global-search-btn" class="btn btn-primary btn-explore">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Explore</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Selected Destination Display - STATIC EGYPT DATA -->
+              <div id="selected-destination" class="selected-destination hidden">
+                <div class="selected-flag">
+                  <img id="selected-country-flag" src="https://flagcdn.com/w80/eg.png" alt="Egypt">
+                </div>
+                <div class="selected-info">
+                  <span class="selected-country-name" id="selected-country-name">Egypt</span>
+                  <span class="selected-city-name" id="selected-city-name"></span>
+                </div>
+                <button class="clear-selection-btn" id="clear-selection-btn">
+                  <i id="clearAllBtn" class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Country Info Section - STATIC EGYPT DATA -->
+          <div class="section-card country-info-section hidden" id="dashboard-country-info-section">
+            <div class="section-header">
+              <h2><i class="fa-solid fa-flag"></i> Country Information</h2>
+            </div>
+            <div id="dashboard-country-info" class="dashboard-country-info">
+
+              <div class="dashboard-country-header " id="dashboard">
+                <img id="dashFlag" src="https://flagcdn.com/w160/eg.png" alt="Egypt" class="dashboard-country-flag">
+                <div class="dashboard-country-title">
+                  <h3 id="dashCountryName">Egypt</h3>
+                  <p id="countryInfo" class="official-name">Arab Republic of Egypt</p>
+                  <span id="countryLocation" class="region"><i class="fa-solid fa-location-dot"></i> Africa • Northern
+                    Africa</span>
+                </div>
+              </div>
+
+              <div class="dashboard-local-time">
+                <div class="local-time-display">
+                  <i class="fa-solid fa-clock"></i>
+                  <span class="local-time-value" id="country-local-time">08:30:45 AM</span>
+                  <span id="localTime" class="local-time-zone">UTC+02:00</span>
+                </div>
+              </div>
+
+              <div class="dashboard-country-grid">
+                <div class="dashboard-country-detail">
+                  <i class="fa-solid fa-building-columns"></i>
+                  <span class="label">Capital</span>
+                  <span id="currentCity" class="value">Cairo</span>
+                </div>
+                <div class="dashboard-country-detail">
+                  <i class="fa-solid fa-users"></i>
+                  <span class="label">Population</span>
+                  <span id="currentPopulation" class="value">102,334,403</span>
+                </div>
+                <div class="dashboard-country-detail">
+                  <i class="fa-solid fa-ruler-combined"></i>
+                  <span class="label">Area</span>
+                  <span id="countryArea" class="value">1,002,450 km²</span>
+                </div>
+                <div class="dashboard-country-detail">
+                  <i class="fa-solid fa-globe"></i>
+                  <span class="label">Continent</span>
+                  <span id="region" class="value">Africa</span>
+                </div>
+                <div class="dashboard-country-detail">
+                  <i class="fa-solid fa-phone"></i>
+                  <span class="label">Calling Code</span>
+                  <span id="collingCode" class="value">+20</span>
+                </div>
+                <div class="dashboard-country-detail">
+                  <i class="fa-solid fa-car"></i>
+                  <span class="label">Driving Side</span>
+                  <span id="driveSide" class="value">Right</span>
+                </div>
+                <div class="dashboard-country-detail">
+                  <i class="fa-solid fa-calendar-week"></i>
+                  <span class="label">Week Starts</span>
+                  <span id="startOfWeek" class="value">Saturday</span>
+                </div>
+              </div>
+
+              <div class="dashboard-country-extras">
+                <div class="dashboard-country-extra">
+                  <h4><i class="fa-solid fa-coins"></i> Currency</h4>
+                  <div class="extra-tags">
+                    <span id="currency" class="extra-tag">Egyptian Pound (EGP £)</span>
+                  </div>
+                </div>
+                <div class="dashboard-country-extra">
+                  <h4><i class="fa-solid fa-language"></i> Languages</h4>
+                  <div class="extra-tags">
+                    <span id="countryLanguages" class="extra-tag">Arabic</span>
+                  </div>
+                </div>
+                <div id="Neighbors" class="dashboard-country-extra hidden">
+                  <h4><i class="fa-solid fa-map-location-dot"></i> Neighbors</h4>
+                  <div id="neighborsTags" class="extra-tags">
+                    <span class="extra-tag border-tag">LBY</span>
+                    <span class="extra-tag border-tag">SDN</span>
+                    <span class="extra-tag border-tag">ISR</span>
+                    <span class="extra-tag border-tag">PSE</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dashboard-country-actions">
+                <a id="locationCountry" href="https://www.google.com/maps/place/Egypt" target="_blank"
+                  class="btn-map-link">
+                  <i class="fa-solid fa-map"></i> View on Google Maps
+                </a>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+
+
+        <!-- ==================== EVENTS VIEW - STATIC CAIRO DATA ==================== -->
+
+
+        <!-- ==================== LONG WEEKENDS VIEW - STATIC EGYPT DATA ==================== -->
+
+        <!-- ==================== CURRENCY CONVERTER VIEW - STATIC DATA ==================== -->
+
+        <!-- ==================== SUN TIMES VIEW - STATIC CAIRO DATA ==================== -->
+
+        <!-- ==================== MY PLANS VIEW - EMPTY STATE ==================== -->
+        <!-- ==================== successfull toast ==================== -->
+        <div id="success-toast" class="toast success hidden">
+          <span class="icon">
+            ✔
+          </span>
+
+          <span class="message">
+            Exploring Åland Islands, Mariehamn!
+          </span>
+
+          <button class="toast-close">✕</button>
+
+        </div>
+
+
+
+
+
+
+        <div id="info-toast" class="toast-info hidden">
+          <span class="icon">i</span>
+          <span class="message">Selection cleared</span>
+          <button class="close">✕</button>
+        </div>
+
+
+
+
+        <div id="toastWarning" class="toast-warning hidden">
+          <span class="icon">i</span>
+          <span class="text">Please select a country first</span>
+          <button class="close">✕</button>
+        </div>
+
+
+
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Modal -->
+        <div id="modal-overlay" class="modal-overlay hidden">
+          <div class="modal-content">
+            <button class="modal-close" id="modal-close-btn">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modal-body"></div>
+          </div>
+        </div>
+
+        <!-- Main JavaScript -->
+        <script src="js/main.js"></script>
+        <!-- Custom country dropdown UI (keeps main.js unchanged) -->
+        <script src="js/country-dropdown.js"></script>
+</body>
+
+</html>

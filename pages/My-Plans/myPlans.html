@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust - Your Global Travel Planner (Starter)</title>
+      <script>window.FontAwesomeConfig = { autoReplaceSvg: "nest" };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/views.css" />
+  <link rel="stylesheet" href="../../css/weather.css" />
+  <link rel="stylesheet" href="../../css/widgets.css" />
+  <link rel="stylesheet" href="../../css/utilities.css" />
+  <link rel="stylesheet" href="../../bootstrap-icons-1.13.1/bootstrap-icons.min.css" />
+
+</head>
+<body>
+          <div id="app" class="flex min-h-screen">
+
+      <!-- ======================= SIDEBAR ======================= -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fa-solid fa-paper-plane"></i></div>
+        <span class="logo-text">Wanderlust</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-title">Main</span>
+          <a href="../../index.html" data-view="dashboard" class="nav-item active">
+            <i class="fa-solid fa-house"></i><span>Dashboard</span>
+          </a>
+        </div>
+        
+        <div class="nav-section">
+          <span class="nav-section-title">Explore</span>
+          <a href="../../pages/Holydays/holidays.html" data-view="holidays" class="nav-item">
+            <i class="fa-solid fa-calendar-days"></i><span>Holidays</span>
+          </a>
+          <a href="../../pages/Events/events.html" data-view="events" class="nav-item">
+            <i class="fa-solid fa-ticket"></i><span>Events</span>
+          </a>
+          <a href="../../pages/Weather/weather.html" data-view="weather" class="nav-item">
+            <i class="fa-solid fa-cloud-sun"></i><span>Weather</span>
+          </a>
+          <a href="../../pages/LongWeekend/longWeek.html" data-view="long-weekends" class="nav-item">
+            <i class="fa-solid fa-umbrella-beach"></i><span>Long Weekends</span>
+          </a>
+        </div>
+        
+        <div class="nav-section">
+          <span class="nav-section-title">Travel Tools</span>
+          <a href="../../pages/Currency/currency.html" data-view="currency" class="nav-item">
+            <i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span>
+          </a>
+          <a href="../../pages/SunTime/sunTime.html" data-view="sun-times" class="nav-item">
+            <i class="fa-solid fa-sun"></i><span>Sun Times</span>
+          </a>
+        </div>
+        
+        <div class="nav-section">
+          <span class="nav-section-title">Personal</span>
+          <a href="#" data-view="my-plans" class="nav-item">
+            <i class="fa-solid fa-heart"></i><span>My Plans</span>
+            <span id="plans-count" class="nav-badge ">0</span>
+          </a>
+        </div>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="user-info">
+            <span class="user-name">Traveler</span>
+            <span class="user-status">Planning mode</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- ======================= MAIN CONTENT ======================= -->
+    <div class="main-wrapper">
+      
+      <!-- ======================= TOP HEADER ======================= -->
+      <header class="top-header">
+        <div class="header-title">
+          <h1>My Plans</h1>
+          <p>Your saved holidays and events</p>
+        </div>
+                <div class="header-actions">
+          <div class="header-datetime">
+            <i class="fa-regular fa-clock"></i>
+            <span id="current-datetime"></span>
+          </div>
+        </div>
+
+      </header>
+      
+      <!-- ======================= MAIN CONTENT AREA ======================= -->
+      <main class="main-content">
+
+                <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay " >
+          <div class="loading-content">
+            <div class="loading-spinner">
+              <i class="fa-solid fa-paper-plane fa-spin" style="font-size: 32px; color: var(--primary-500);"></i>
+            </div>
+            <p id="loading-text">Loading...</p>
+          </div>
+        </div>
+
+
+                <section id="my-plans-view" class="view-active">
+          <div class="view-header-card gradient-pink">
+            <div class="view-header-icon"><i class="fa-solid fa-heart"></i></div>
+            <div class="view-header-content">
+              <h2>My Saved Plans</h2>
+              <p>Your saved holidays, events, and trip ideas all in one place</p>
+            </div>
+            <div class="plans-actions">
+              <button class="btn-white-outline" id="clear-all-plans-btn">
+                <i class="fa-solid fa-trash"></i> Clear All
+              </button>
+            </div>
+          </div>
+          
+          <div id="plans-container" class="plans-filter-bar">
+            
+            <button id="allPlans" class="plan-filter active" data-filter="all">
+              <i class="fa-solid fa-layer-group"></i> All
+              <span class="filter-count" id="filter-all-count">0</span>
+            </button>
+
+            <button id="holidayPlans" class="plan-filter" data-filter="holiday">
+              <i class="fa-solid fa-calendar-check"></i> Holidays
+              <span class="filter-count" id="filter-holiday-count">0</span>
+            </button>
+            <button id="eventPlans" class="plan-filter" data-filter="event">
+              <i class="fa-solid fa-ticket"></i> Events
+              <span class="filter-count" id="filter-event-count">0</span>
+            </button>
+            <button id="longWeekendPlans" class="plan-filter" data-filter="longweekend">
+              <i class="fa-solid fa-umbrella-beach"></i> Long Weekends
+              <span class="filter-count" id="filter-lw-count">0</span>
+            </button>
+          </div>
+          
+          
+
+          <div id="plans-content" class="plans-grid">
+           <!--  <div class="plan-card">
+        <span class="plan-card-type holiday">Holiday</span>
+        <div class="plan-card-content">
+          
+        <h4>Año Nuevo</h4>
+        <div class="plan-card-details">
+          <div><i data-fa-i2svg=""><svg class="svg-inline--fa fa-calendar" aria-hidden="true" focusable="false" data-prefix="far" data-icon="calendar" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z"></path></svg></i>Jan 1, 2026</div>
+          <div><i data-fa-i2svg=""><svg class="svg-inline--fa fa-circle-info" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-info" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"></path></svg></i>New Year's Day</div>
+        </div>
+      
+          <div class="plan-card-actions">
+            <button class="btn-plan-remove" onclick="removePlan(1769786116216)">
+              <i data-fa-i2svg=""><svg class="svg-inline--fa fa-trash" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="trash" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg></i> Remove
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="plan-card">
+        <span class="plan-card-type longweekend">Long Weekend</span>
+        <div class="plan-card-content">
+          
+        <h4>4 Day Long Weekend</h4>
+        <div class="plan-card-details">
+          <div><i data-fa-i2svg=""><svg class="svg-inline--fa fa-calendar" aria-hidden="true" focusable="false" data-prefix="far" data-icon="calendar" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z"></path></svg></i>Jan 7, 2026 - Jan 10, 2026</div>
+          <div><i data-fa-i2svg=""><svg class="svg-inline--fa fa-circle-info" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-info" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"></path></svg></i>Bridge day needed</div>
+        </div>
+      
+          <div class="plan-card-actions">
+            <button class="btn-plan-remove" onclick="removePlan(1769916940678)">
+              <i data-fa-i2svg=""><svg class="svg-inline--fa fa-trash" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="trash" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg></i> Remove
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="plan-card">
+        <span class="plan-card-type holiday">Holiday</span>
+        <div class="plan-card-content">
+          
+        <h4>عيد الميلاد المجيد</h4>
+        <div class="plan-card-details">
+          <div><i data-fa-i2svg=""><svg class="svg-inline--fa fa-calendar" aria-hidden="true" focusable="false" data-prefix="far" data-icon="calendar" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M152 24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H64C28.7 64 0 92.7 0 128v16 48V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V192 144 128c0-35.3-28.7-64-64-64H344V24c0-13.3-10.7-24-24-24s-24 10.7-24 24V64H152V24zM48 192H400V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192z"></path></svg></i>Jan 7, 2026</div>
+          <div><i data-fa-i2svg=""><svg class="svg-inline--fa fa-circle-info" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="circle-info" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" data-fa-i2svg=""><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"></path></svg></i>Christmas Day (Orthodox)</div>
+        </div>
+      
+          <div class="plan-card-actions">
+            <button class="btn-plan-remove" onclick="removePlan(1769916946032)">
+              <i data-fa-i2svg=""><svg class="svg-inline--fa fa-trash" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="trash" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg></i> Remove
+            </button>
+          </div>
+        </div>
+      </div> -->
+            <div id="empty-state" class="empty-state">
+              <div class="empty-icon"><i class="fa-solid fa-heart-crack"></i></div>
+              <h3>No Saved Plans Yet</h3>
+              <p>Start exploring and save holidays, events, or long weekends you like!</p>
+              <button class="btn-primary" id="start-exploring-btn">
+                <i class="fa-solid fa-compass"></i> Start Exploring
+              </button>
+            </div>
+          </div>
+        </section>
+
+<script src="myPlans.js"></script>
+</body>
+</html>

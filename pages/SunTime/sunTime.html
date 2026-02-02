@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wanderlust - Your Global Travel Planner (Starter)</title>
+  <script>window.FontAwesomeConfig = { autoReplaceSvg: "nest" };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+    crossorigin="anonymous"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/views.css" />
+  <link rel="stylesheet" href="../../css/weather.css" />
+  <link rel="stylesheet" href="../../css/widgets.css" />
+  <link rel="stylesheet" href="../../css/utilities.css" />
+  <link rel="stylesheet" href="../../bootstrap-icons-1.13.1/bootstrap-icons.min.css" />
+
+</head>
+
+<body>
+  <div id="app" class="flex min-h-screen">
+
+    <!-- ======================= SIDEBAR ======================= -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fa-solid fa-paper-plane"></i></div>
+        <span class="logo-text">Wanderlust</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-title">Main</span>
+          <a href="../../index.html" data-view="dashboard" class="nav-item active">
+            <i class="fa-solid fa-house"></i><span>Dashboard</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Explore</span>
+          <a href="../../pages/Holydays/holidays.html" data-view="holidays" class="nav-item">
+            <i class="fa-solid fa-calendar-days"></i><span>Holidays</span>
+          </a>
+          <a href="../../pages/Events/events.html" data-view="events" class="nav-item">
+            <i class="fa-solid fa-ticket"></i><span>Events</span>
+          </a>
+          <a href="../../pages/Weather/weather.html" data-view="weather" class="nav-item">
+            <i class="fa-solid fa-cloud-sun"></i><span>Weather</span>
+          </a>
+          <a href="../../pages/LongWeekend/longWeek.html" data-view="long-weekends" class="nav-item">
+            <i class="fa-solid fa-umbrella-beach"></i><span>Long Weekends</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Travel Tools</span>
+          <a href="../../pages/Currency/currency.html" data-view="currency" class="nav-item">
+            <i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span>
+          </a>
+          <a href="#" data-view="sun-times" class="nav-item">
+            <i class="fa-solid fa-sun"></i><span>Sun Times</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">Personal</span>
+          <a href="../../pages/My-Plans/myPlans.html" data-view="my-plans" class="nav-item">
+            <i class="fa-solid fa-heart"></i><span>My Plans</span>
+            <span id="plans-count" class="nav-badge ">0</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="user-info">
+            <span class="user-name">Traveler</span>
+            <span class="user-status">Planning mode</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================= MAIN CONTENT ======================= -->
+    <div class="main-wrapper">
+
+      <!-- ======================= TOP HEADER ======================= -->
+      <header class="top-header">
+        <div class="header-title">
+          <h1>Sun Times</h1>
+          <p>Check sunrise and sunset times worldwide</p>
+        </div>
+
+
+        <div class="header-actions">
+          <div class="header-datetime">
+            <i class="fa-regular fa-clock"></i>
+            <span id="current-datetime"></span>
+          </div>
+        </div>
+
+
+
+      </header>
+
+      <!-- ======================= MAIN CONTENT AREA ======================= -->
+      <main class="main-content">
+                <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay " >
+          <div class="loading-content">
+            <div class="loading-spinner">
+              <i class="fa-solid fa-paper-plane fa-spin" style="font-size: 32px; color: var(--primary-500);"></i>
+            </div>
+            <p id="loading-text">Loading...</p>
+          </div>
+        </div>
+
+        <section id="sun-times-view" class="view-active">
+          <div class="view-header-card gradient-sunset">
+            <div class="view-header-icon"><i class="fa-solid fa-sun"></i></div>
+            <div class="view-header-content">
+              <h2>Sunrise & Sunset Times</h2>
+              <p>Plan your activities around golden hour - perfect for photographers</p>
+            </div>
+            <div class="view-header-selection">
+              <div class="current-selection-badge">
+                <img id="sunTimeFlag" src="https://flagcdn.com/w40/eg.png" alt="Egypt" class="selection-flag">
+                <span id="sunTimeCountry">Egypt</span>
+                <span id="sunTimeCity" class="selection-city">• Cairo</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="sun-times-content" class="sun-times-layout">
+            <div class="sun-main-card">
+              <div class="sun-main-header">
+                <div class="sun-location">
+                  <h2 id="SunsetCity"><i class="fa-solid fa-location-dot"></i> Cairo</h2>
+                  <p>Sun times for your selected location</p>
+                </div>
+                <div class="sun-date-display">
+                  <div id="sunTimeDate" class="date">January 25, 2026</div>
+                  <div id="sunTimeDay" class="day">Saturday</div>
+                </div>
+              </div>
+
+              <div class="sun-times-grid">
+                <div class="sun-time-card dawn">
+                  <div class="icon"><i class="fa-solid fa-moon"></i></div>
+                  <div class="label">Dawn</div>
+                  <div id="sunDawn" class="time">06:15 AM</div>
+                  <div class="sub-label">Civil Twilight</div>
+                </div>
+                <div class="sun-time-card sunrise">
+                  <div class="icon"><i class="fa-solid fa-sun"></i></div>
+                  <div class="label">Sunrise</div>
+                  <div id="Sunrise" class="time">06:42 AM</div>
+                  <div class="sub-label">Golden Hour Start</div>
+                </div>
+                <div class="sun-time-card noon">
+                  <div class="icon"><i class="fa-solid fa-sun"></i></div>
+                  <div class="label">Solar Noon</div>
+                  <div id="SolarNoon" class="time">12:03 PM</div>
+                  <div class="sub-label">Sun at Highest</div>
+                </div>
+                <div class="sun-time-card sunset">
+                  <div class="icon"><i class="fa-solid fa-sun"></i></div>
+                  <div class="label">Sunset</div>
+                  <div id="Sunset" class="time">05:24 PM</div>
+                  <div class="sub-label">Golden Hour End</div>
+                </div>
+                <div class="sun-time-card dusk">
+                  <div class="icon"><i class="fa-solid fa-moon"></i></div>
+                  <div class="label">Dusk</div>
+                  <div id="Dusk" class="time">05:51 PM</div>
+                  <div class="sub-label">Civil Twilight</div>
+                </div>
+                <div class="sun-time-card daylight">
+                  <div class="icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                  <div class="label">Day Length</div>
+                  <div id="dayLight" class="time"></div>
+                  <div class="sub-label">Total Daylight</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="day-length-card">
+              <h3><i class="fa-solid fa-chart-pie"></i> Daylight Distribution</h3>
+              <div class="day-progress">
+                <div class="day-progress-bar">
+                  <div  class="day-progress-fill" style="width: 44.6%"></div>
+                </div>
+              </div>
+              <div class="day-length-stats">
+                <div class="day-stat">
+                  <div id="dayLengthValue" class="value"></div>
+                  <div class="label">Daylight</div>
+                </div>
+                <div class="day-stat">
+                  <div id="dayPercentageValue" class="value"></div>
+                  <div class="label">of 24 Hours</div>
+                </div>
+                <div class="day-stat">
+                  <div id="dayDarknessValue" class="value"></div>
+                  <div class="label">Darkness</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+<script src="sunTime.js"></script>
+</body>
+
+</html>
